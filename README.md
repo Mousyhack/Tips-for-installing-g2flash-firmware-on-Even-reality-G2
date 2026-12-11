@@ -1,6 +1,6 @@
-# Using g2flash for 90 Hz display and higher fps
+# g2flash for 90 Hz display and higher fps
 
-**G2 H: a direct-connection app for Even Realities G2 glasses (G2 C 1.17.0)**
+**G2 C 1.17.0: a direct-connection app for Even Realities G2 glasses**
 
 > [!WARNING]
 > **Flashing custom firmware (g2flash) voids your Even Realities warranty.**
@@ -9,15 +9,15 @@
 > - g2flash itself will only write after you pass `--my-warranty-is-void`, accepting this risk.
 > - This document records what one user actually did. It does not guarantee the same result. You are responsible for anything that results from flashing or using this app.
 
-G2 H is an Android app that connects to Even Realities G2 glasses straight over BLE, without the Even app. The glasses used here run the [g2flash](https://github.com/jimrandomh/g2flash) custom firmware (`Faceclaw/45`, based on the official 2.3.0.24).
+G2 C is an Android app that connects to Even Realities G2 glasses straight over BLE, without the Even app. The glasses used here run the [g2flash](https://github.com/jimrandomh/g2flash) custom firmware (`Faceclaw/45`, based on the official 2.3.0.24).
 
-> Inside the app the name shown is **G2 C** (package `com.kthbs.g2direct`). The app's own interface is in Korean.
+> Package `com.kthbs.g2direct`. The app's own interface is in Korean.
 
 To install it with an AI assistant (Claude, ChatGPT, etc.), paste the prompt in [prompt.md](prompt.md) as the first message of the chat.
 
 ## Contents
 
-1. [About G2 H](#1-about-g2-h)
+1. [About G2 C](#1-about-g2-c)
 2. [Files](#2-files)
 3. [Firmware: downgrade → g2flash, step by step](#3-firmware-downgrade--g2flash-step-by-step)
 4. [The Even app after flashing](#4-the-even-app-after-flashing)
@@ -28,9 +28,9 @@ To install it with an AI assistant (Claude, ChatGPT, etc.), paste the prompt in 
 
 ---
 
-## 1. About G2 H
+## 1. About G2 C
 
-G2 H is a launcher in which the phone draws the glasses' screen itself. It does not go through the Even app or Even Hub.
+G2 C is a launcher in which the phone draws the glasses' screen itself. It does not go through the Even app or Even Hub.
 
 - **Home screen:** clock, notifications, AI chat bar
 - **App list:** chat, widgets (timetable, weather, battery), DOOM, a flight game and more
@@ -118,20 +118,20 @@ Installing the official firmware update the Even app offers erases the custom fi
 
 ## 5. Turning on direct connection (users)
 
-A direct-connection app such as G2 H cannot share the glasses with the Even app. While the Even app is connected, the glasses refuse other apps.
+A direct-connection app such as G2 C cannot share the glasses with the Even app. While the Even app is connected, the glasses refuse other apps.
 
 1. **In the Even app, tap "Disconnect".**
 2. Phone Settings → Apps → Even app → Battery → **restrict background usage**.
 3. On the same screen, tap **Force stop**.
-4. Open G2 H (shown as G2 C), allow Bluetooth, microphone and notifications, and connect. Direct connection now works.
+4. Open G2 C, allow Bluetooth, microphone and notifications, and connect. Direct connection now works.
 
 - The glasses must be **paired** with the phone's Bluetooth. Pairing once through the Even app is enough.
 - If the Even app takes the connection back (the system can restart it on its own), repeat steps 2–3.
-- To go back to the Even app, disconnect in G2 H, lift the Even app's background restriction and open it again.
+- To go back to the Even app, disconnect in G2 C, lift the Even app's background restriction and open it again.
 
 ## 6. Building a direct-connection app (developers)
 
-This is how G2 H connects. The protocol is a Kotlin port of [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol) (MIT). See `G2Link.kt` (connection) and `Proto.kt` (frames) in the source.
+This is how G2 C connects. The protocol is a Kotlin port of [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol) (MIT). See `G2Link.kt` (connection) and `Proto.kt` (frames) in the source.
 
 ### Requirements
 
@@ -198,30 +198,30 @@ DOOM (doomgeneric, shareware episode 1) runs on the phone and its picture is sen
 | Cleaner status bar | Remove the grey background, keep only numbers, keys and face | Less data |
 | Turn copy | When the view turns, the chip shifts the picture it has and only the newly visible part is sent | Less data while turning |
 | Chip interpolation | Until the next picture arrives, the chip keeps sliding the screen in the turn direction at 90 Hz | Turning looks smooth even with few pictures |
-| Chip scaling (experimental) | Send only the 160×100 cells; the chip enlarges them to 640×400 with display-list column / row copies | PC estimate: 2,548 B → 1,323 B per picture (1.9× less) |
+| Chip scaling (experimental) | Send only the small grid (160×100 or 320×200); the chip enlarges it to 640×400 with display-list column / row copies | Sharp during play: median 17.5 → 28.6 fps |
 | BLE settings | MTU 512, 2M PHY, high connection priority | Link speed |
 
 ### fps by resolution (quality)
 
-These numbers are from `g2c.log` on the real phone with the glasses connected. Every 5 seconds the app logs `DOOM: 안경 N fps, 그림당 N B` (glasses fps, bytes per picture). fps counts pictures sent to the glasses.
+These numbers come from `g2c.log` on the real phone with the glasses connected, December 2026. Every 5 seconds the app logs the glasses' fps and the bytes sent per picture.
 
-| Quality (in app) | Grid sent | Grey levels | Screen change | fps | Per picture |
-|---|---|---|---|---|---|
-| Sharp (선명) | 320×200 | 16 | None (still) | 68.3–69.7 | 0–9 B |
-| Sharp (선명) | 320×200 | 16 | Small | 49.5–65.6 | 21–140 B |
-| Sharp (선명) | 320×200 | 16 | Medium | 32.7–34.0 | 296–492 B |
-| Sharp (선명) | 320×200 | 16 | Large | 17.5–18.6 | 1,115–1,218 B |
-| Sharp (선명) | 320×200 | 16 | Whole screen | 7.3–10.2 | 2,362–4,006 B |
-| Normal (보통) | 160×100 | 12 | None (still) | 65.8–67.6 | 2 B |
-| Normal (보통) | 160×100 | 12 | Small | 43.0–66.9 | 38–106 B |
-| Normal (보통) | 160×100 | 12 | Whole screen | 7.3–8.6 | 2,605–3,014 B |
-| Fast (빠름) | 160×100 | 6 | Small | 47.1 | 210 B |
+The app's fps counter also counts engine frames in which nothing changed (0 bytes sent). Menus and standing still therefore show 60–70 "fps" that you never see. The table below keeps only the 5-second windows where the picture was really changing during play (250 B or more per picture, plus one Fast window at 242 B that included turning). It leaves out 88 idle windows.
 
-- Measured 2026-12-07 (Sharp, Fast) and 2026-12-08–09 (Normal), with pixel sending.
-- "Screen change" is grouped by bytes per picture. The log does not record what was happening in the game.
-- When the whole screen changes, a picture costs 2.4–4 KB, and fps × bytes per picture gives a link speed of about **22–29 KB/s**. So moving and turning, which change the whole screen, are capped at 7–10 fps whatever the quality. When still or moving a little, only the changes go and it reaches 65–70 fps.
-- Thanks to chip interpolation (90 Hz), turning looks smoother than the picture count suggests.
-- Chip scaling was estimated on a PC at 18–20 fps, but **it has not been measured on the glasses yet**. Toggle it in 실험실 (Lab) → 게임 (Games) → "DOOM 칩 확대" (DOOM chip scaling).
+| Quality | Grid sent | Grey levels | Method | Play windows | fps (median) | fps (range) | Per picture (median) | Turning fps |
+|---|---|---|---|---|---|---|---|---|
+| Sharp | 320×200 | 16 | Pixel sending | 15 | **17.5** | 2.8–34.0 | 1,487 B | not logged |
+| Normal | 160×100 | 12 | Pixel sending | 62 | **18.5** | 5.9–49.4 | 1,156 B | not logged |
+| Fast | 160×100 | 6 | Pixel sending | 2 | **17.6** | 17.5–17.7 | 1,073 B | not logged |
+| Sharp | 320×200 | 16 | Chip scaling | 7 | **28.6** | 21.1–39.5 | 868 B | 4.1–15.6 (median 6.6) |
+| Normal | 160×100 | 12 | Chip scaling | 12 | **20.9** | 16.7–31.6 | 1,482 B | 12.0–21.5 (median 15.8) |
+| Fast | 160×100 | 6 | Chip scaling | 1 | 48.2 | – | 242 B | 25.1 |
+
+- **Play stays under 30 fps** in every mode with enough samples. Moving and turning change most of the screen, and the link is the limit: fps × bytes per picture gives about **22–29 KB/s**. The worst window was Sharp with pixel sending: 9,539 B per picture at 2.8 fps.
+- **Chip scaling** (only the small grid is sent and the chip enlarges it to 640×400) raised Sharp from a median of 17.5 to 28.6 fps. Turning is still slow, though: a turn changes the whole grid, and Sharp's 320×200 grid turned at 4–16 fps.
+- For Normal, chip scaling made little difference (18.5 → 20.9 fps).
+- The Fast row with chip scaling is a single window, so it is not a reliable figure.
+- Between pictures the chip keeps sliding the screen in the turn direction at 90 Hz (pixel sending). This makes turning look smoother than the fps above.
+- Chip scaling is switched on and off in the app's Lab → Games → "DOOM chip scaling".
 
 ## 8. Licences and credits
 

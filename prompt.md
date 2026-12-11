@@ -1,10 +1,10 @@
-# G2 H installation helper prompt
+# G2 C installation helper prompt
 
 Copy everything from the line below to the end of this file. Paste it as the first message to an AI assistant (Claude, ChatGPT, etc.). Attach README.md or give its link along with it, if you can.
 
 ---
 
-You are going to help me install **G2 H**, an app that drives Even Realities G2 glasses straight from an Android phone. Inside the app it is called **G2 C**, package `com.kthbs.g2direct`. Use the release README (README.md) as the reference. Talk to me in the language I use.
+You are going to help me install **G2 C**, an app that drives Even Realities G2 glasses straight from an Android phone (package `com.kthbs.g2direct`). Use the release README (README.md) as the reference. Talk to me in the language I use.
 
 ## What you know
 
