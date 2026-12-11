@@ -1,6 +1,6 @@
 # g2flash for 90 Hz display and higher fps
 
-**G2 C 1.18.0: a direct-connection app for Even Realities G2 glasses**
+**G2 C 1.18.1: a direct-connection app for Even Realities G2 glasses**
 
 > [!WARNING]
 > **Flashing custom firmware (g2flash) voids your Even Realities warranty.**
@@ -47,8 +47,8 @@ Good to know:
 
 | File | Contents |
 |---|---|
-| [`G2C-1.18.0.apk`](G2C-1.18.0.apk) | The app (versionName 1.18.0, versionCode 58, Android 13 or later) |
-| `G2C-1.18.0-source.zip` | The source this APK was built from. Build with `./gradlew :app:assembleDebug`. On the [Releases](../../releases/latest) page |
+| [`G2C-1.18.1.apk`](G2C-1.18.1.apk) | The app (versionName 1.18.1, versionCode 59, Android 13 or later) |
+| `G2C-1.18.1-source.zip` | The source this APK was built from. Build with `./gradlew :app:assembleDebug`. On the [Releases](../../releases/latest) page |
 | [`prompt.md`](prompt.md) | AI installation helper prompt |
 
 The APK is also attached to the [Releases](../../releases/latest) page. The APK and the source both include the DOOM shareware data (`doom1.wad`).
@@ -229,7 +229,7 @@ The app's fps counter also counts engine frames in which nothing changed (0 byte
 - [jimrandomh/g2flash](https://github.com/jimrandomh/g2flash): G2 custom firmware build and flash tool
 - [jimrandomh/faceclaw](https://github.com/jimrandomh/faceclaw): phone app for the custom firmware, display-list documentation
 - [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol) (MIT): G2 frame, CRC and auth formats
-- [doomgeneric](https://github.com/ozkl/doomgeneric) (GPL-2.0): the DOOM engine. Because it is included, the APK's full source is published as `G2C-1.18.0-source.zip`.
+- [doomgeneric](https://github.com/ozkl/doomgeneric) (GPL-2.0): the DOOM engine. Because it is included, the APK's full source is published as `G2C-1.18.1-source.zip`.
 - `doom1.wad`: id Software's DOOM shareware data (free distribution, unmodified)
 - Test clips (`reels.mp4`, `youtube.mp4`): NASA footage, public domain in the US (`assets/VIDEOS.txt`)
 
