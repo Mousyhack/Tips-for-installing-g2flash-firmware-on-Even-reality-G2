@@ -1,237 +1,235 @@
 # Using g2flash for 90 Hz display and higher fps
 
-**G2 H: Even Realities G2 직접 연결 앱 (G2 C 1.17.0)**
+**G2 H: a direct-connection app for Even Realities G2 glasses (G2 C 1.17.0)**
 
 > [!WARNING]
-> **커스텀 펌웨어(g2flash)를 올리면 Even Realities 제품 보증이 사라집니다.**
-> - 공식 펌웨어를 다시 설치해도 보증은 돌아오지 않습니다.
-> - 플래시 도중 연결이 끊기거나 부팅에 실패하면 안경이 **벽돌**이 될 수 있습니다. 부트로더가 망가지면 공식 업데이트로도 복구할 수 없습니다.
-> - g2flash도 실행할 때 `--my-warranty-is-void`를 붙여 이 위험을 받아들여야 진행합니다.
-> - 이 문서는 한 사용자의 실제 진행 기록입니다. 같은 결과를 보장하지 않으며, 플래시와 앱 사용으로 생기는 모든 결과의 책임은 사용자에게 있습니다.
+> **Flashing custom firmware (g2flash) voids your Even Realities warranty.**
+> - Reinstalling the official firmware does not bring the warranty back.
+> - If the connection drops mid-flash or the glasses fail to boot, they can be **bricked**. A broken bootloader cannot be recovered with an official update.
+> - g2flash itself will only write after you pass `--my-warranty-is-void`, accepting this risk.
+> - This document records what one user actually did. It does not guarantee the same result. You are responsible for anything that results from flashing or using this app.
 
-Even Realities G2 안경을 Even 앱 없이 안드로이드 폰에서 BLE로 직접 연결해 쓰는 앱입니다. 안경에는 [g2flash](https://github.com/jimrandomh/g2flash) 커스텀 펌웨어(`Faceclaw/45`, 공식 2.3.0.24 기반)를 올려 사용했습니다.
+G2 H is an Android app that connects to Even Realities G2 glasses straight over BLE, without the Even app. The glasses used here run the [g2flash](https://github.com/jimrandomh/g2flash) custom firmware (`Faceclaw/45`, based on the official 2.3.0.24).
 
-> 앱 안에 표시되는 이름은 **G2 C**입니다(패키지 `com.kthbs.g2direct`).
+> Inside the app the name shown is **G2 C** (package `com.kthbs.g2direct`). The app's own interface is in Korean.
 
-설치를 AI 도우미(Claude, ChatGPT 등)와 함께 진행하려면 [prompt.md](prompt.md)의 프롬프트를 대화 첫 메시지로 붙여 넣으세요.
+To install it with an AI assistant (Claude, ChatGPT, etc.), paste the prompt in [prompt.md](prompt.md) as the first message of the chat.
 
-## 목차
+## Contents
 
-1. [G2 H 소개](#1-g2-h-소개)
-2. [배포 파일](#2-배포-파일)
-3. [펌웨어: 다운그레이드 → g2flash 적용 기록](#3-펌웨어-다운그레이드--g2flash-적용-기록)
-4. [플래시 후 Even 앱 상태](#4-플래시-후-even-앱-상태)
-5. [직접 연결 켜기 (사용자)](#5-직접-연결-켜기-사용자)
-6. [직접 연결 앱 만들기 (개발자)](#6-직접-연결-앱-만들기-개발자)
-7. [DOOM fps 측정](#7-doom-fps-측정)
-8. [라이선스와 출처](#8-라이선스와-출처)
+1. [About G2 H](#1-about-g2-h)
+2. [Files](#2-files)
+3. [Firmware: downgrade → g2flash, step by step](#3-firmware-downgrade--g2flash-step-by-step)
+4. [The Even app after flashing](#4-the-even-app-after-flashing)
+5. [Turning on direct connection (users)](#5-turning-on-direct-connection-users)
+6. [Building a direct-connection app (developers)](#6-building-a-direct-connection-app-developers)
+7. [DOOM fps measurements](#7-doom-fps-measurements)
+8. [Licences and credits](#8-licences-and-credits)
 
 ---
 
-## 1. G2 H 소개
+## 1. About G2 H
 
-G2 H는 폰이 안경 화면을 직접 그리는 런처입니다. Even 앱과 Even Hub를 거치지 않습니다.
+G2 H is a launcher in which the phone draws the glasses' screen itself. It does not go through the Even app or Even Hub.
 
-- **메인 화면:** 시계, 알림, AI 채팅 바
-- **앱 목록:** 채팅, 위젯(시간표, 날씨, 배터리), DOOM, 비행 게임 등
-- **조작:** 안경 템플 터치(탭, 더블 탭, 위·아래 스와이프, 길게 누르기)
-- **커스텀 펌웨어 활용:** 칩이 직접 그리는 디스플레이 리스트, 90 Hz 칩 애니메이션(화면 전환, 회전 보간), 압축 전송
+- **Home screen:** clock, notifications, AI chat bar
+- **App list:** chat, widgets (timetable, weather, battery), DOOM, a flight game and more
+- **Controls:** touches on the glasses' temple (tap, double tap, swipe up / down, long press)
+- **Custom firmware features used:** display lists the chip draws itself, 90 Hz chip animations (page transitions, turn interpolation), compressed transfers
 
-알아 둘 점:
-- AI 채팅과 일부 앱(인스타그램 등)은 별도 서버가 있어야 동작합니다. 이 배포에는 서버가 들어 있지 않습니다.
-- 시간표 위젯은 예시 데이터입니다. 인스타그램 서버 주소는 `ws://127.0.0.1:8791`로 비워 두었습니다.
-- 디버그 서명 APK입니다.
+Good to know:
+- The AI chat and some apps (Instagram, etc.) need a separate server. No server is included in this release.
+- The timetable widget holds sample data. The Instagram server address is left as a placeholder, `ws://127.0.0.1:8791`.
+- The APK is debug-signed.
 
-## 2. 배포 파일
+## 2. Files
 
-APK와 소스 zip은 이 저장소의 [Releases](../../releases/latest) 페이지에서 받으세요.
-
-| 파일 | 내용 |
+| File | Contents |
 |---|---|
-| `G2C-1.17.0.apk` | 앱 (versionName 1.17.0, versionCode 57, Android 13 이상) |
-| `G2C-1.17.0-source.zip` | 위 APK를 만든 소스. `./gradlew :app:assembleDebug`로 빌드합니다 |
-| `prompt.md` | AI 설치 도우미 프롬프트 |
+| [`G2C-1.17.0.apk`](G2C-1.17.0.apk) | The app (versionName 1.17.0, versionCode 57, Android 13 or later) |
+| `G2C-1.17.0-source.zip` | The source this APK was built from. Build with `./gradlew :app:assembleDebug`. On the [Releases](../../releases/latest) page |
+| [`prompt.md`](prompt.md) | AI installation helper prompt |
 
-DOOM 셰어웨어 데이터(`doom1.wad`)가 APK와 소스에 들어 있습니다.
+The APK is also attached to the [Releases](../../releases/latest) page. The APK and the source both include the DOOM shareware data (`doom1.wad`).
 
-## 3. 펌웨어: 다운그레이드 → g2flash 적용 기록
+## 3. Firmware: downgrade → g2flash, step by step
 
-> ⚠️ 커스텀 펌웨어를 올리면 **보증이 무효**가 되고, 안경이 **벽돌이 될 위험**이 있습니다. 아래는 2026-12-02에 실제로 진행한 기록이며, 같은 결과를 보장하지 않습니다. 반드시 [g2flash README](https://github.com/jimrandomh/g2flash)를 먼저 읽으세요.
+> ⚠️ Flashing custom firmware **voids the warranty** and **can brick the glasses**. Below is what was actually done on 2026-12-02; the same result is not guaranteed. Read the [g2flash README](https://github.com/jimrandomh/g2flash) first.
 
-### 왜 두 단계로 나눴나
+### Why two steps
 
-안경은 공식 최신(2.4.x)이었고, g2flash 패치는 **2.3.0.24** 기반입니다. Even 앱에는 다운그레이드 기능이 없습니다. 그래서 두 단계로 나눠 위험을 분리했습니다.
+The glasses were on the latest official firmware (2.4.x), while the g2flash patches are based on **2.3.0.24**. The Even app cannot downgrade, so the work was split in two to separate the risks.
 
-1. **1단계:** g2flash로 **수정하지 않은 공식 2.3.0.24 이미지**를 써서 다운그레이드합니다. 부트로더도 이 단계에서 바뀝니다.
-2. **2단계:** 같은 2.3.0.24 위에 커스텀 펌웨어를 씁니다. 두 이미지를 비교하면 다른 부분은 본체 펌웨어(`s200_firmware_ota`) 하나뿐입니다. 나머지 5개 구성 요소는 공식 파일과 같습니다.
+1. **Step 1:** use g2flash to write the **unmodified official 2.3.0.24 image**, i.e. a downgrade. The bootloader changes in this step.
+2. **Step 2:** write the custom firmware on top of that same 2.3.0.24. Comparing the two images, the only part that differs is the main firmware (`s200_firmware_ota`). The other five components are the official files.
 
-### 준비
+### Preparation
 
-- Mac + g2flash(Python, `bleak`). `./build_cfw.sh`가 공식 이미지를 받아 고정 해시로 확인하고, 패치 50개를 적용해 `g2_2.3.0.24_cfw.bin`을 만듭니다.
-- 두 이미지의 오프라인 검증: 구성 요소 6개 정상, 메모리 초과 없음
-- **안경이 폰과 연결되어 있으면 Mac에 보이지 않습니다.** Even 앱을 강제 종료하고 폰 블루투스를 끕니다.
-- macOS에서 터미널(또는 VS Code)에 블루투스 권한을 줍니다. 권한이 없으면 `Bluetooth device is turned off` 오류가 납니다.
-- 배터리 50% 이상, **케이스 밖**에서 켠 상태로 둡니다. Mac은 `caffeinate`로 잠들지 않게 합니다.
+- A Mac with g2flash (Python, `bleak`). `./build_cfw.sh` downloads the official image, checks it against a pinned hash, and applies 50 patches to produce `g2_2.3.0.24_cfw.bin`.
+- Both images checked offline: all six components valid, nothing over the memory limits.
+- **While the glasses are connected to the phone, the Mac cannot see them.** Force stop the Even app and turn off the phone's Bluetooth.
+- On macOS, give your terminal (or VS Code) Bluetooth permission. Without it you get a `Bluetooth device is turned off` error.
+- Battery at 50% or more, glasses switched on and **out of the case**. Keep the Mac awake with `caffeinate`.
 
-### 진행 결과
+### Results
 
-| 단계 | 명령 | 결과 |
+| Step | Command | Result |
 |---|---|---|
-| 0. 연결·인증 시험 | `--stop-before file_check` | 양쪽 렌즈 연결·인증 통과, 쓰기 없음 |
-| 1. 공식 2.3.0.24 다운그레이드 | `-f g2_2.3.0.24.bin` | 양쪽 구성 요소 6개 검증 통과 (왼쪽 280초, 오른쪽 266초, 재전송 0). 재부팅 후 정상, Even 앱에 펌웨어 업데이트 팝업이 뜸 (설치하지 않음) |
-| 2. g2flash 커스텀 펌웨어 | `-f g2_2.3.0.24_cfw.bin` | 오른쪽은 한 번에 통과 (307초). **왼쪽 렌즈 연결 실패** (아래) |
-| 2-1. 왼쪽만 재시도 | `--lens left` | 다시 실패 (렌즈를 찾지 못함) |
-| 2-2. 왼쪽, 검색 60초 | `SCAN_TIMEOUT = 60` | 통과 (310초, 재전송 0) |
-| 확인 | 설정 응답 읽기 | `Faceclaw/45` 표시, 커스텀 펌웨어 동작 |
+| 0. Connect and authenticate test | `--stop-before file_check` | Both lenses connected and authenticated, nothing written |
+| 1. Downgrade to official 2.3.0.24 | `-f g2_2.3.0.24.bin` | All six components verified on both lenses (left 280 s, right 266 s, 0 resends). Booted normally; the Even app offered a firmware update (not installed) |
+| 2. g2flash custom firmware | `-f g2_2.3.0.24_cfw.bin` | Right lens passed first time (307 s). **Left lens failed to connect** (below) |
+| 2-1. Left lens only, retry | `--lens left` | Failed again (lens not found) |
+| 2-2. Left lens, 60 s scan | `SCAN_TIMEOUT = 60` | Passed (310 s, 0 resends) |
+| Check | Read the settings reply | Shows `Faceclaw/45`: custom firmware running |
 
 ```sh
-# 렌즈 주소는 블루투스 이름의 끝 6자리에서 나옵니다 (예: "Even G2_32_L_AABBCC" → 00:00:00:AA:BB:CC)
+# Lens addresses come from the last 6 hex digits of the Bluetooth name (e.g. "Even G2_32_L_AABBCC" -> 00:00:00:AA:BB:CC)
 caffeinate -dimsu ./venv/bin/python -u g2flash.py \
   -c 'g2://local?left=00:00:00:LL:LL:LL&right=00:00:00:RR:RR:RR' \
   -f g2_2.3.0.24_cfw.bin --my-warranty-is-void
 ```
 
-### 왼쪽 렌즈 연결 실패
+### The left lens connection failure
 
-- 2단계에서 g2flash는 왼쪽, 오른쪽 순서로 씁니다. 그런데 Mac이 **20초 동안 왼쪽 렌즈의 광고 신호를 찾지 못해**, 연결하기 전에 왼쪽을 건너뛰었습니다(`FAILED lenses: ['left']`). 오른쪽은 정상으로 써졌습니다.
-- 연결 전에 실패했기 때문에 **왼쪽에는 아무것도 쓰이지 않았고**, 공식 2.3.0.24 그대로 남았습니다. 한동안 양쪽 렌즈 펌웨어가 서로 다른 상태였습니다.
-- 블루투스 검색으로 양쪽 렌즈가 다시 보이는 것을 확인하고 `--lens left`로 왼쪽만 다시 시도했습니다. 같은 이유로 또 실패했습니다.
-- 왼쪽 렌즈는 광고를 띄엄띄엄 보냈습니다. 그래서 검색 시간(`SCAN_TIMEOUT`)을 60초로 늘려 세 번째에 성공했습니다.
+- In step 2 g2flash writes the left lens, then the right. The Mac **could not find the left lens's advertisement within 20 seconds**, so it skipped the left lens before connecting (`FAILED lenses: ['left']`). The right lens was written normally.
+- Because it failed before connecting, **nothing was written to the left lens**: it stayed on official 2.3.0.24. For a while the two lenses ran different firmware.
+- After a Bluetooth scan showed both lenses again, the left lens alone was retried with `--lens left`. It failed again for the same reason.
+- The left lens advertised only now and then. Raising the scan time (`SCAN_TIMEOUT`) to 60 seconds made the third attempt succeed.
 
 ```sh
 caffeinate -dimsu ./venv/bin/python -u -c "
 import g2flash as g
-g.SCAN_TIMEOUT = 60   # 왼쪽 렌즈는 광고가 드문드문 잡힘
+g.SCAN_TIMEOUT = 60   # the left lens advertises only now and then
 g.main(['-c', 'g2://local?left=00:00:00:LL:LL:LL&right=00:00:00:RR:RR:RR',
         '-f', 'g2_2.3.0.24_cfw.bin', '--lens', 'left', '--my-warranty-is-void'])"
 ```
 
-모든 쓰기에서 재전송과 검증 실패는 한 번도 없었습니다.
+No write needed a resend or failed verification.
 
-### 되돌리기
+### Going back
 
-Even 앱이 제안하는 공식 펌웨어 업데이트를 설치하면 커스텀 펌웨어가 지워지고 공식 2.4.x로 돌아갑니다. 커스텀 펌웨어를 유지하려면 이 업데이트를 설치하지 마세요.
+Installing the official firmware update the Even app offers erases the custom firmware and returns the glasses to official 2.4.x. To keep the custom firmware, do not install that update.
 
-## 4. 플래시 후 Even 앱 상태
+## 4. The Even app after flashing
 
-- **Even 앱(Even Realities G2)과 기본 기능은 정상으로 동작했습니다.** 커스텀 펌웨어에서도 Even 앱으로 연결해 쓸 수 있습니다.
-- Even 앱에는 메모, 앱 등 기존 데이터가 그대로 남아 있었습니다. 하지만 **G2 안경 화면에는 나타나지 않았습니다.**
-- 설치한 앱들은 Even 앱에서 확인할 수 있었습니다.
+- **The Even app (Even Realities G2) and its basic features kept working.** You can still connect and use the Even app on the custom firmware.
+- The Even app still had its existing data (notes, apps, etc.), but **it did not appear on the G2 glasses' display**.
+- The installed apps could still be seen in the Even app.
 
-## 5. 직접 연결 켜기 (사용자)
+## 5. Turning on direct connection (users)
 
-G2 H 같은 직접 연결 앱은 Even 앱과 안경을 동시에 쓸 수 없습니다. Even 앱이 연결되어 있으면 안경이 다른 앱의 연결을 받지 않습니다.
+A direct-connection app such as G2 H cannot share the glasses with the Even app. While the Even app is connected, the glasses refuse other apps.
 
-1. **Even 앱에서 "연결 끊기"를 누릅니다.**
-2. 폰 설정 → 애플리케이션 → Even 앱 → 배터리 → **백그라운드 사용 제한**을 적용합니다.
-3. 같은 화면에서 **강제 종료**를 누릅니다.
-4. G2 H(앱 이름 G2 C)를 열고 블루투스·마이크·알림 권한을 허용한 뒤 연결합니다. 이제 직접 연결이 됩니다.
+1. **In the Even app, tap "Disconnect".**
+2. Phone Settings → Apps → Even app → Battery → **restrict background usage**.
+3. On the same screen, tap **Force stop**.
+4. Open G2 H (shown as G2 C), allow Bluetooth, microphone and notifications, and connect. Direct connection now works.
 
-- 안경은 폰 블루투스에 **페어링(등록)된 상태**여야 합니다. 처음 한 번은 Even 앱으로 페어링하면 됩니다.
-- Even 앱이 다시 연결을 가져가면(시스템이 Even 앱을 자동으로 다시 실행하는 경우) 2–3단계를 다시 하세요.
-- Even 앱으로 돌아가려면 G2 H에서 연결을 끊고, Even 앱의 백그라운드 제한을 풀고 다시 엽니다.
+- The glasses must be **paired** with the phone's Bluetooth. Pairing once through the Even app is enough.
+- If the Even app takes the connection back (the system can restart it on its own), repeat steps 2–3.
+- To go back to the Even app, disconnect in G2 H, lift the Even app's background restriction and open it again.
 
-## 6. 직접 연결 앱 만들기 (개발자)
+## 6. Building a direct-connection app (developers)
 
-G2 H에서 쓰는 연결 방식입니다. 프로토콜은 [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol)(MIT)을 Kotlin으로 옮긴 것입니다. 소스의 `G2Link.kt`(연결)와 `Proto.kt`(프레임)를 보세요.
+This is how G2 H connects. The protocol is a Kotlin port of [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol) (MIT). See `G2Link.kt` (connection) and `Proto.kt` (frames) in the source.
 
-### 필요한 것
+### Requirements
 
-| 항목 | 내용 |
+| Item | Details |
 |---|---|
-| 폰 | Android 13 이상 (`minSdk 33`: 바이트를 직접 받는 BLE 쓰기·알림 API) |
-| 권한 | `BLUETOOTH_SCAN`(neverForLocation), `BLUETOOTH_CONNECT`, `RECORD_AUDIO`(안경 마이크), `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` |
-| 안경 | 폰에 페어링된 두 렌즈 (`Even G2_<id>_L_<6자리>`, `Even G2_<id>_R_<6자리>`) |
-| Even 앱 | 연결 끊기 + 백그라운드 제한 + 강제 종료 (5장) |
-| 백그라운드 | 포그라운드 서비스(connectedDevice)로 연결을 유지 |
+| Phone | Android 13 or later (`minSdk 33`: the BLE write / notify APIs that take bytes directly) |
+| Permissions | `BLUETOOTH_SCAN` (neverForLocation), `BLUETOOTH_CONNECT`, `RECORD_AUDIO` (glasses mic), `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` |
+| Glasses | Both lenses paired with the phone (`Even G2_<id>_L_<6 hex>`, `Even G2_<id>_R_<6 hex>`) |
+| Even app | Disconnect + background restriction + force stop (section 5) |
+| Background | A foreground service (connectedDevice) keeps the link up |
 
 ### GATT
 
-| 특성 | UUID | 용도 |
+| Characteristic | UUID | Use |
 |---|---|---|
-| 쓰기 | `00002760-08c2-11e1-9073-0e8ac72e5401` | 명령 (응답 없는 쓰기) |
-| 알림 | `00002760-08c2-11e1-9073-0e8ac72e5402` | 응답, 터치 이벤트 |
-| 마이크 | `00002760-08c2-11e1-9073-0e8ac72e6402` | LC3 오디오 |
+| Write | `00002760-08c2-11e1-9073-0e8ac72e5401` | Commands (write without response) |
+| Notify | `00002760-08c2-11e1-9073-0e8ac72e5402` | Replies, touch events |
+| Mic | `00002760-08c2-11e1-9073-0e8ac72e6402` | LC3 audio |
 
-### 연결 순서
+### Connection sequence
 
-1. 페어링된 기기에서 `G2_(\w+?)_([LR])_([0-9A-F]{6})` 이름으로 같은 id의 L/R 한 쌍을 찾습니다.
-2. 각 렌즈에 `connectGatt(TRANSPORT_LE)` → MTU 512 요청 → `CONNECTION_PRIORITY_HIGH` → 2M PHY 요청 → 서비스 검색 → 알림·마이크 특성의 CCCD를 켭니다.
-3. **양쪽 렌즈 모두** 인증 프레임을 보냅니다. 응답은 오른쪽 렌즈가 합니다.
-4. 프렐루드를 보내고, 약 1.5초 동안 응답을 받아 버립니다.
-5. **4초마다 하트비트**를 보냅니다. 끊기면 연결이 풀립니다.
-6. 화면 명령은 오른쪽 렌즈로 보냅니다. 마이크는 양쪽에서 옵니다.
+1. Among paired devices, find an L/R pair with the same id by name: `G2_(\w+?)_([LR])_([0-9A-F]{6})`.
+2. For each lens: `connectGatt(TRANSPORT_LE)` → request MTU 512 → `CONNECTION_PRIORITY_HIGH` → request 2M PHY → discover services → enable the CCCD of the notify and mic characteristics.
+3. Send the auth frame to **both lenses**. The right lens replies.
+4. Send the prelude, then drain replies for about 1.5 s.
+5. Send a **heartbeat every 4 seconds**. Without it the link drops.
+6. Send display commands to the right lens. The mic streams from both.
 
-### 프레임
+### Frame
 
 ```
 AA 21 seq len total num sid flag | payload chunk ... | CRC-16/CCITT-FALSE (LE)
 ```
 
-- 페이로드는 protobuf입니다. 전체 페이로드의 CRC를 끝에 붙인 뒤 232바이트씩 잘라 보냅니다.
-- 서비스 id: `0x01` 앱, `0x80` 인증, `0xE0` Even Hub
+- The payload is protobuf. The CRC of the whole payload is appended, then the result is cut into 232-byte chunks.
+- Service ids: `0x01` app, `0x80` auth, `0xE0` Even Hub
 
-### 커스텀 펌웨어 기능
+### Custom firmware features
 
-[Faceclaw](https://github.com/jimrandomh/faceclaw) 소스의 `app/g2` 프로토콜과 `display-list.md`를 참고해 구현했습니다.
-- 디스플레이 리스트: 칩이 선, 상자, 글자, 이미지 그리기와 버퍼 복사를 직접 실행
-- 90 Hz 칩 애니메이션: 화면 전환과 회전 보간을 전송 없이 칩이 재생
-- 압축 전송, 착용 이벤트, 조도 센서
+Implemented from the `app/g2` protocol and `display-list.md` in the [Faceclaw](https://github.com/jimrandomh/faceclaw) source.
+- Display lists: the chip draws lines, boxes, text and images and copies buffers itself
+- 90 Hz chip animations: the chip plays page transitions and turn interpolation with nothing sent
+- Compressed transfers, wear events, the ambient light sensor
 
-### 주의
+### Pitfalls
 
-- 두 스레드가 동시에 다시 연결하면 세션이 깨집니다. 연결은 한 번에 하나만 하세요.
-- 쓰기 큐가 가득 차면 `writeCharacteristic`이 실패합니다. 짧게 쉬었다가 다시 시도하되, 시간 제한을 두세요(무한 대기하면 "연결 중"에서 멈춥니다).
-- 링크 속도는 실측 약 22–32 KB/s입니다. 화면 전체를 자주 보내는 앱은 fps가 이 속도에 묶입니다(7장).
+- Two threads reconnecting at once break the session. Connect one at a time.
+- When the write queue is full, `writeCharacteristic` fails. Wait briefly and retry, with a time limit (waiting forever hangs on "connecting").
+- The measured link speed is about 22–32 KB/s. Apps that resend the whole screen often are capped by it (section 7).
 
-## 7. DOOM fps 측정
+## 7. DOOM fps measurements
 
-DOOM(doomgeneric, 셰어웨어 1편)을 폰에서 돌리고 화면을 안경으로 보냅니다. 엔진은 1초에 35틱으로 돌고, 그림은 링크가 허락하는 만큼만 갑니다. 링크가 느려지면 게임 속도가 아니라 그림 수가 줄어듭니다.
+DOOM (doomgeneric, shareware episode 1) runs on the phone and its picture is sent to the glasses. The engine runs at 35 tics a second; pictures go only as fast as the link allows. A slow link costs pictures, not game speed.
 
-### 활용한 최적화
+### Optimizations used
 
-| 최적화 | 방법 | 효과 |
+| Optimization | How | Effect |
 |---|---|---|
-| 해상도 줄이기 | 320×200을 2×2 칸 평균으로 160×100 (보통·빠름) | 보낼 정보량 감소 |
-| 회색 단계 줄이기 | 16 / 12 / 6단계 | 압축률 증가 |
-| 확대해서 보내기 | 칸을 640×400으로 키워서 전송 | 같은 픽셀이 반복되어 압축 뒤 비용이 거의 없음 |
-| 바뀐 부분만 전송 | 이전 그림과 비교해 달라진 영역만 전송 | 멈춰 있을 때 그림당 0–9 B |
-| 밝기 곡선(시야) | 먼 곳의 어두운 회색을 검정으로 자름 (가까이 / 보통 / 멀리) | 검정은 투명이고 전송량도 줄어듦 |
-| 상태바 정리 | 회색 바탕을 지우고 숫자·열쇠·얼굴만 남김 | 전송량 감소 |
-| 회전 복사 | 시점이 돌면 칩이 기존 그림을 옆으로 옮기고, 새로 보이는 부분만 전송 | 회전할 때 전송량 감소 |
-| 칩 보간 | 새 그림이 오기 전까지 칩이 90 Hz로 회전 방향으로 화면을 밀어 줌 | 그림 수가 적어도 회전이 부드럽게 보임 |
-| 칩 확대 (실험) | 160×100 칸만 보내고, 칩이 디스플레이 리스트의 열·행 복사로 640×400까지 확대 | PC 계산으로 그림당 2,548 B → 1,323 B (1.9배 감소) |
-| BLE 설정 | MTU 512, 2M PHY, 연결 우선순위 높음 | 링크 속도 확보 |
+| Lower resolution | Average 320×200 in 2×2 cells to 160×100 (Normal, Fast) | Less information to send |
+| Fewer grey levels | 16 / 12 / 6 levels | Better compression |
+| Send it enlarged | Cells scaled up to 640×400 before sending | Repeated pixels cost almost nothing after compression |
+| Send only changes | Compare with the previous picture and send only the changed area | 0–9 B per picture when nothing moves |
+| Brightness curve (view distance) | Cut dark distant greys to black (Near / Normal / Far) | Black is see-through, and less data |
+| Cleaner status bar | Remove the grey background, keep only numbers, keys and face | Less data |
+| Turn copy | When the view turns, the chip shifts the picture it has and only the newly visible part is sent | Less data while turning |
+| Chip interpolation | Until the next picture arrives, the chip keeps sliding the screen in the turn direction at 90 Hz | Turning looks smooth even with few pictures |
+| Chip scaling (experimental) | Send only the 160×100 cells; the chip enlarges them to 640×400 with display-list column / row copies | PC estimate: 2,548 B → 1,323 B per picture (1.9× less) |
+| BLE settings | MTU 512, 2M PHY, high connection priority | Link speed |
 
-### 해상도(화질)별 fps
+### fps by resolution (quality)
 
-아래 값은 안경을 연결한 실제 기기의 `g2c.log`입니다. 앱은 5초마다 `DOOM: 안경 N fps, 그림당 N B`를 기록합니다. fps는 안경으로 보낸 그림 수입니다.
+These numbers are from `g2c.log` on the real phone with the glasses connected. Every 5 seconds the app logs `DOOM: 안경 N fps, 그림당 N B` (glasses fps, bytes per picture). fps counts pictures sent to the glasses.
 
-| 화질 | 전송 격자 | 회색 | 화면 변화 | fps | 그림당 |
+| Quality (in app) | Grid sent | Grey levels | Screen change | fps | Per picture |
 |---|---|---|---|---|---|
-| 선명 | 320×200 | 16단계 | 없음 (멈춤) | 68.3–69.7 | 0–9 B |
-| 선명 | 320×200 | 16단계 | 작음 | 49.5–65.6 | 21–140 B |
-| 선명 | 320×200 | 16단계 | 중간 | 32.7–34.0 | 296–492 B |
-| 선명 | 320×200 | 16단계 | 큼 | 17.5–18.6 | 1,115–1,218 B |
-| 선명 | 320×200 | 16단계 | 화면 전체 | 7.3–10.2 | 2,362–4,006 B |
-| 보통 | 160×100 | 12단계 | 없음 (멈춤) | 65.8–67.6 | 2 B |
-| 보통 | 160×100 | 12단계 | 작음 | 43.0–66.9 | 38–106 B |
-| 보통 | 160×100 | 12단계 | 화면 전체 | 7.3–8.6 | 2,605–3,014 B |
-| 빠름 | 160×100 | 6단계 | 작음 | 47.1 | 210 B |
+| Sharp (선명) | 320×200 | 16 | None (still) | 68.3–69.7 | 0–9 B |
+| Sharp (선명) | 320×200 | 16 | Small | 49.5–65.6 | 21–140 B |
+| Sharp (선명) | 320×200 | 16 | Medium | 32.7–34.0 | 296–492 B |
+| Sharp (선명) | 320×200 | 16 | Large | 17.5–18.6 | 1,115–1,218 B |
+| Sharp (선명) | 320×200 | 16 | Whole screen | 7.3–10.2 | 2,362–4,006 B |
+| Normal (보통) | 160×100 | 12 | None (still) | 65.8–67.6 | 2 B |
+| Normal (보통) | 160×100 | 12 | Small | 43.0–66.9 | 38–106 B |
+| Normal (보통) | 160×100 | 12 | Whole screen | 7.3–8.6 | 2,605–3,014 B |
+| Fast (빠름) | 160×100 | 6 | Small | 47.1 | 210 B |
 
-- 측정일: 2026-12-07(선명, 빠름), 2026-12-08–09(보통). 픽셀 전송 방식입니다.
-- "화면 변화"는 그림당 바이트로 나눈 구간입니다. 로그에는 게임 안에서 무엇을 하고 있었는지가 남지 않습니다.
-- 화면 전체가 바뀌면 그림당 2.4–4 KB가 들고, fps × 그림당 바이트로 계산한 링크 속도는 약 **22–29 KB/s**입니다. 그래서 화면 전체가 바뀌는 이동·회전은 화질과 관계없이 7–10 fps에 묶입니다. 멈춰 있거나 조금 움직일 때는 바뀐 부분만 가서 65–70 fps까지 나옵니다.
-- 회전은 칩 보간(90 Hz) 덕분에 실제 그림 수보다 부드럽게 보입니다.
-- 칩 확대 방식은 PC 계산으로 18–20 fps를 예상했지만, **안경에서는 아직 측정하지 못했습니다.** 실험실 → 게임 → "DOOM 칩 확대"로 켜고 끌 수 있습니다.
+- Measured 2026-12-07 (Sharp, Fast) and 2026-12-08–09 (Normal), with pixel sending.
+- "Screen change" is grouped by bytes per picture. The log does not record what was happening in the game.
+- When the whole screen changes, a picture costs 2.4–4 KB, and fps × bytes per picture gives a link speed of about **22–29 KB/s**. So moving and turning, which change the whole screen, are capped at 7–10 fps whatever the quality. When still or moving a little, only the changes go and it reaches 65–70 fps.
+- Thanks to chip interpolation (90 Hz), turning looks smoother than the picture count suggests.
+- Chip scaling was estimated on a PC at 18–20 fps, but **it has not been measured on the glasses yet**. Toggle it in 실험실 (Lab) → 게임 (Games) → "DOOM 칩 확대" (DOOM chip scaling).
 
-## 8. 라이선스와 출처
+## 8. Licences and credits
 
-- [jimrandomh/g2flash](https://github.com/jimrandomh/g2flash): G2 커스텀 펌웨어 빌드·플래시 도구
-- [jimrandomh/faceclaw](https://github.com/jimrandomh/faceclaw): 커스텀 펌웨어용 폰 앱, 디스플레이 리스트 문서
-- [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol) (MIT): G2 프레임, CRC, 인증 형식
-- [doomgeneric](https://github.com/ozkl/doomgeneric) (GPL-2.0): DOOM 엔진. 이 엔진이 들어 있어 APK의 전체 소스를 `G2C-1.17.0-source.zip`으로 함께 배포합니다.
-- `doom1.wad`: id Software의 DOOM 셰어웨어 데이터 (무료 배포판, 수정하지 않음)
-- 테스트 영상(`reels.mp4`, `youtube.mp4`): NASA 영상, 미국 퍼블릭 도메인 (`assets/VIDEOS.txt`)
+- [jimrandomh/g2flash](https://github.com/jimrandomh/g2flash): G2 custom firmware build and flash tool
+- [jimrandomh/faceclaw](https://github.com/jimrandomh/faceclaw): phone app for the custom firmware, display-list documentation
+- [ithinkthisiscool/even-g2-protocol](https://github.com/ithinkthisiscool/even-g2-protocol) (MIT): G2 frame, CRC and auth formats
+- [doomgeneric](https://github.com/ozkl/doomgeneric) (GPL-2.0): the DOOM engine. Because it is included, the APK's full source is published as `G2C-1.17.0-source.zip`.
+- `doom1.wad`: id Software's DOOM shareware data (free distribution, unmodified)
+- Test clips (`reels.mp4`, `youtube.mp4`): NASA footage, public domain in the US (`assets/VIDEOS.txt`)
 
-Even Realities와 관계없는 개인 프로젝트입니다. 펌웨어 플래시와 이 앱 사용으로 생기는 문제의 책임은 사용자에게 있습니다.
+A personal project, not affiliated with Even Realities. You are responsible for any problems from flashing firmware or using this app.
