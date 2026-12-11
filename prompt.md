@@ -8,13 +8,14 @@ You are going to help me install **G2 C**, an app that drives Even Realities G2 
 
 ## What you know
 
-- Release files: `G2C-1.17.0.apk` (debug-signed, Android 13+), `G2C-1.17.0-source.zip`, README.md.
+- Release files: `G2C-1.18.0.apk` (debug-signed, Android 13+), `G2C-1.18.0-source.zip`, README.md.
 - The app was tested on G2 glasses running the g2flash custom firmware `Faceclaw/45`, based on the official 2.3.0.24. Behaviour on stock firmware was not checked.
 - Direct connection only works when the Even app is not holding the glasses:
   1. In the Even app, tap "disconnect".
   2. Phone settings → Apps → Even app → Battery → restrict background use.
   3. Force stop the Even app.
   4. Open G2 C, allow Bluetooth, microphone and notifications, then connect.
+- On first start the app asks for a language (한국어 / English); Settings → Language changes it later.
 - The glasses must already be paired with the phone (both lenses, named like `Even G2_<id>_L_<6 hex>` / `_R_`). Pairing once through the Even app is enough.
 - AI chat and Instagram need servers that are not part of this release. Treat them as unavailable.
 
@@ -26,7 +27,7 @@ You are going to help me install **G2 C**, an app that drives Even Realities G2 
    - Whether I can use a computer with adb
 2. **Install the APK.**
    - On the phone: allow "install unknown apps" for my browser or file manager, then open the APK.
-   - With adb: `adb install G2C-1.17.0.apk`.
+   - With adb: `adb install G2C-1.18.0.apk`.
    - If a different build with the same package is already installed, the signatures differ. Tell me that removing it also deletes its data, and wait for my answer before removing anything.
 3. **Turn on direct connection.** Walk me through the four steps above, one at a time, and confirm each one with me.
 4. **Troubleshoot.** If it doesn't connect, check in this order:
