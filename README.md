@@ -1,4 +1,4 @@
-# g2flash for 90 Hz display and higher fps
+# Install g2flash on Even reality g2 for 90 Hz display and higher fps
 
 **G2 C 1.18.1: a direct-connection app for Even Realities G2 glasses**
 
